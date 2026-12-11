@@ -106,12 +106,18 @@ async function launch(headless, origin) {
       await json({ users: [], next_cursor_str: '0' });
       return;
     }
-    await json({
-      users: [
-        { screen_name: 'IDF', rest_id: '18576537', name: 'Israel Defense Forces' },
-        { screen_name: 'other', rest_id: '42', name: 'Other Person' },
-      ],
-    });
+    if (url.pathname.endsWith('/search/typeahead.json')) {
+      const query = (url.searchParams.get('q') ?? '').toLowerCase();
+      const users = [
+        { screen_name: 'IDF', id_str: '18576537', name: 'Israel Defense Forces' },
+        { screen_name: 'other', id_str: '42', name: 'Other Person' },
+      ].filter((user) => user.screen_name.toLowerCase() === query);
+      await json({ users });
+      return;
+    }
+    // Flow responses intentionally carry no users: the extension must resolve
+    // handles through typeahead instead of the response cache.
+    await json({ data: { items: [] } });
   });
 
   return context;
@@ -162,6 +168,10 @@ async function scenario(context, origin) {
     (call) => call.path.endsWith('/blocks/create.json') && call.body.includes('18576537'),
   );
   check('block hit the API with the resolved user id', Boolean(createCall));
+  check(
+    'handle was resolved through typeahead without opening UI',
+    calls.some((call) => call.path.endsWith('/search/typeahead.json')),
+  );
 
   const hidden = await page.evaluate(
     () => getComputedStyle(document.querySelector('article')).display === 'none',
@@ -177,6 +187,29 @@ async function scenario(context, origin) {
 
   const toast = await readToast(page);
   check('undo toast is visible', !toast.hidden && toast.undoVisible, JSON.stringify(toast));
+
+  const toastTopBefore = await page.evaluate(
+    () =>
+      document
+        .querySelector('#qb-toast-host')
+        ?.shadowRoot?.querySelector('.toast')
+        ?.getBoundingClientRect().top ?? null,
+  );
+  await page.evaluate(() => window.scrollTo(0, 900));
+  await page.waitForTimeout(250);
+  const toastTopAfter = await page.evaluate(
+    () =>
+      document
+        .querySelector('#qb-toast-host')
+        ?.shadowRoot?.querySelector('.toast')
+        ?.getBoundingClientRect().top ?? null,
+  );
+  await page.evaluate(() => window.scrollTo(0, 0));
+  check(
+    'toast stays fixed to the viewport while scrolling',
+    toastTopBefore !== null && toastTopAfter !== null && Math.abs(toastTopBefore - toastTopAfter) < 2,
+    `${toastTopBefore} -> ${toastTopAfter}`,
+  );
 
   await page.evaluate(() => {
     document.querySelector('#qb-toast-host')?.shadowRoot?.querySelector('.undo')?.click();

@@ -29,12 +29,15 @@ export function collectUsers(payload: unknown, add: UserIndexer, limit = 5000): 
 
     const record = node as Record<string, unknown>;
     const legacy = record.legacy as Record<string, unknown> | undefined;
+    const core = record.core as Record<string, unknown> | undefined;
     const screenName =
       typeof record.screen_name === 'string'
         ? record.screen_name
         : typeof legacy?.screen_name === 'string'
           ? legacy.screen_name
-          : null;
+          : typeof core?.screen_name === 'string'
+            ? core.screen_name
+            : null;
 
     const rawId =
       record.rest_id ??

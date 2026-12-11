@@ -30,6 +30,15 @@ describe('collectUsers', () => {
     expect(users.get('numeric')).toBe('99');
   });
 
+  it('indexes the new web client shape (rest_id + core.screen_name)', () => {
+    const users = new Map<string, string>();
+    collectUsers(
+      { props: { user: { rest_id: '18576537', core: { screen_name: 'IDF' } } } },
+      (handle, id) => users.set(handle, id),
+    );
+    expect(users.get('IDF')).toBe('18576537');
+  });
+
   it('ignores objects without a valid handle', () => {
     const users = new Map<string, string>();
     const count = collectUsers(

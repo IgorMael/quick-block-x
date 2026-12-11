@@ -33,6 +33,12 @@ Verified on the live client:
 | Unblock | `POST https://api.x.com/1.1/blocks/destroy.json` | `user_id=<id>` |
 | Ids | `GET https://api.x.com/1.1/blocks/ids.json?stringify_ids=true&count=5000` | — |
 | List | `GET https://api.x.com/1.1/blocks/list.json?count=5000&skip_status=1` | — |
+| Resolve handle | `GET https://api.x.com/1.1/search/typeahead.json?q=<handle>&src=search_box&result_type=users` | — |
+
+The typeahead endpoint is the reliable fallback for `handle → id` when the
+in-memory cache and React props do not contain the author. Match the result by
+exact `screen_name` (case-insensitive); `users/search.json` returns an empty
+body in the new client, and `users/show.json` is 404.
 
 Required headers: `authorization` (public web bearer, captured from app traffic)
 and `x-csrf-token` (from the `ct0` cookie). `x-client-transaction-id` is **not**
@@ -41,6 +47,14 @@ validated by these endpoints (tested with no header and with a bogus value).
 Session detection: `x-twitter-auth-type` contains `Session` when logged in;
 guest traffic reports `OAuth2Client`. If the header disappears, the fallback is
 the presence of the `ct0` cookie.
+
+User objects in the new client look like `{ rest_id, core: { screen_name } }`
+(not `legacy`), which is why the id resolver checks `screen_name`, `legacy` and
+`core`. The timeline `flow/timeline.json` XHR body is empty at `load`, so the
+response cache alone is not enough.
+
+UI automation is only a last resort. While it runs, a temporary stylesheet
+hides `xds-menu-content` and the modal, and it is removed afterwards.
 
 ## When something breaks
 

@@ -298,8 +298,12 @@ async function lookupId(handle: string, ref: string): Promise<string | null> {
   if (!normalized) return null;
   const cached = await bridgeCall('lookup', { handle: normalized }, 5000).catch(() => null);
   if (cached?.userId) return String(cached.userId);
+
   const resolved = await bridgeCall('resolve', { handle: normalized, ref }, 8000).catch(() => null);
-  return resolved?.userId ? String(resolved.userId) : null;
+  if (resolved?.userId) return String(resolved.userId);
+
+  const remote = await bridgeCall('resolveRemote', { handle: normalized }, 8000).catch(() => null);
+  return remote?.userId ? String(remote.userId) : null;
 }
 
 async function blockFromButton(
@@ -384,13 +388,15 @@ function toastRoot(): ShadowRoot {
   if (!toastHost || !toastHost.isConnected) {
     toastHost = document.createElement('div');
     toastHost.id = 'qb-toast-host';
+    toastHost.style.cssText =
+      'position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;pointer-events:none;';
     document.documentElement.append(toastHost);
   }
   const root = toastHost.shadowRoot ?? toastHost.attachShadow({ mode: 'open' });
   if (!root.querySelector('.toast')) {
     const style = document.createElement('style');
     style.textContent = `
-      .toast { display:flex; align-items:center; gap:12px; min-width:260px; max-width:min(92vw,420px);
+      .toast { pointer-events:auto; display:flex; align-items:center; gap:12px; min-width:260px; max-width:min(92vw,420px);
         padding:12px 14px; border-radius:12px; background:#0f1419; color:#e7e9ea;
         font:14px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; box-shadow:0 8px 30px rgba(0,0,0,.45); }
       .toast[hidden] { display:none; }

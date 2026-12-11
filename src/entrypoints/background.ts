@@ -132,11 +132,19 @@ async function importAll(message: Record<string, unknown>): Promise<Record<strin
         .catch(() => undefined);
 
       try {
-        await browser.tabs.update(ensured.tabId, { url: `https://x.com/${handle}` });
-        if (!(await waitForContent(ensured.tabId, 20_000, true))) {
+        // Fast path: resolve through typeahead without leaving the current tab.
+        let id = await waitForHandle(ensured.tabId, handle, 8_000);
+
+        let ready = true;
+        if (!id) {
+          await browser.tabs.update(ensured.tabId, { url: `https://x.com/${handle}` });
+          ready = await waitForContent(ensured.tabId, 20_000, true);
+          if (ready) id = await waitForHandle(ensured.tabId, handle, 9_000);
+        }
+
+        if (!ready) {
           failed += 1;
         } else {
-          const id = await waitForHandle(ensured.tabId, handle, 9_000);
           const result = id
             ? ((await browser.tabs.sendMessage(ensured.tabId, {
                 type: 'QB_BLOCK_ID',

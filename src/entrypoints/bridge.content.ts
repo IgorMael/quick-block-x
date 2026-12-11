@@ -184,12 +184,15 @@ function searchProps(value: unknown, target: string, depth: number, seen: Set<ob
 
   const record = value as Record<string, unknown>;
   const legacy = record.legacy as Record<string, unknown> | undefined;
+  const core = record.core as Record<string, unknown> | undefined;
   const screen =
     typeof record.screen_name === 'string'
       ? record.screen_name
       : typeof legacy?.screen_name === 'string'
         ? legacy.screen_name
-        : null;
+        : typeof core?.screen_name === 'string'
+          ? core.screen_name
+          : null;
 
   if (screen && screen.toLowerCase() === target) {
     const id = record.rest_id ?? record.id_str ?? record.id ?? legacy?.id_str;
@@ -285,6 +288,37 @@ function dedupe(key: string, task: () => Promise<ApiResult>): Promise<ApiResult>
   return run;
 }
 
+/** Resolves a handle to a numeric id through X's typeahead endpoint. */
+async function resolveHandleRemote(handle: string): Promise<{
+  ok: boolean;
+  userId: string | null;
+  error?: string;
+}> {
+  const normalized = handle.replace(/^@/, '').trim();
+  if (!normalized) return { ok: false, userId: null, error: 'missing-handle' };
+
+  const cached = users.get(normalized.toLowerCase());
+  if (cached) return { ok: true, userId: cached };
+
+  const url = `https://api.x.com/1.1/search/typeahead.json?q=${encodeURIComponent(
+    normalized,
+  )}&src=search_box&result_type=users`;
+  const result = await apiGet(url);
+  if (!result.ok) return { ok: false, userId: null, error: result.error };
+
+  const payload = result.data as { users?: Array<Record<string, unknown>> } | null;
+  const list = Array.isArray(payload?.users) ? payload.users : [];
+  const exact = list.find(
+    (user) => String(user.screen_name ?? '').toLowerCase() === normalized.toLowerCase(),
+  );
+  const id = exact ? String(exact.id_str ?? exact.id ?? '') : '';
+  if (id && /^\d+$/.test(id)) {
+    users.set(normalized.toLowerCase(), id);
+    return { ok: true, userId: id };
+  }
+  return { ok: true, userId: null };
+}
+
 async function blockUser(id: string): Promise<ApiResult> {
   return dedupe(`block:${id}`, async () => {
     const result = await apiPost(BLOCK_CREATE, blockBody(id));
@@ -347,44 +381,56 @@ async function uiBlock(handle: string, ref?: string): Promise<ApiResult> {
 
   if (!article) return { ok: false, status: 0, error: 'article-not-found' };
 
-  const more = article.querySelector(
-    'button[aria-haspopup="menu"][data-slot="xds-menu-trigger"], button[aria-label="More"], button[aria-label="Mais"]',
-  ) as HTMLElement | null;
-  if (!more) return { ok: false, status: 0, error: 'more-not-found' };
+  const guard = document.createElement('style');
+  guard.textContent =
+    '[data-slot="xds-menu-content"],[data-slot="xds-modal-surface"],[data-slot="xds-modal-viewport"]{visibility:hidden!important}';
+  document.documentElement.append(guard);
 
-  more.click();
-  const menu = await waitFor(
-    () => document.querySelector('[data-slot="xds-menu-content"]'),
-    2000,
-  );
-  if (!menu) return { ok: false, status: 0, error: 'menu-not-found' };
+  try {
+    const more = article.querySelector(
+      'button[aria-haspopup="menu"][data-slot="xds-menu-trigger"], button[aria-label="More"], button[aria-label="Mais"]',
+    ) as HTMLElement | null;
+    if (!more) return { ok: false, status: 0, error: 'more-not-found' };
 
-  const item = Array.from(menu.querySelectorAll('[role="menuitem"]')).find((element) =>
-    /^(block|bloquear)\s/i.test((element.textContent || '').trim()),
-  ) as HTMLElement | undefined;
-  if (!item) {
-    (document.activeElement as HTMLElement | null)?.blur();
-    return { ok: false, status: 0, error: 'block-item-not-found' };
+    more.click();
+    const menu = await waitFor(
+      () => document.querySelector('[data-slot="xds-menu-content"]'),
+      2000,
+    );
+    if (!menu) return { ok: false, status: 0, error: 'menu-not-found' };
+
+    const item = Array.from(menu.querySelectorAll('[role="menuitem"]')).find((element) =>
+      /^(block|bloquear)\s/i.test((element.textContent || '').trim()),
+    ) as HTMLElement | undefined;
+    if (!item) {
+      (document.activeElement as HTMLElement | null)?.blur();
+      return { ok: false, status: 0, error: 'block-item-not-found' };
+    }
+
+    hideTemporarily(menu);
+    item.click();
+
+    const surface = await waitFor(
+      () => document.querySelector('[data-slot="xds-modal-surface"][role="dialog"]'),
+      2000,
+    );
+    if (!surface) return { ok: false, status: 0, error: 'modal-not-found' };
+
+    const confirm = Array.from(surface.querySelectorAll('button')).find((element) =>
+      /^(block|bloquear)$/i.test((element.textContent || '').trim()),
+    ) as HTMLElement | undefined;
+    if (!confirm) return { ok: false, status: 0, error: 'confirm-not-found' };
+
+    hideTemporarily(surface);
+    confirm.click();
+    await waitFor(
+      () => (document.querySelector('[data-slot="xds-modal-surface"]') ? null : true),
+      4000,
+    );
+    return { ok: true, status: 200 };
+  } finally {
+    window.setTimeout(() => guard.remove(), 600);
   }
-
-  hideTemporarily(menu);
-  item.click();
-
-  const surface = await waitFor(
-    () => document.querySelector('[data-slot="xds-modal-surface"][role="dialog"]'),
-    2000,
-  );
-  if (!surface) return { ok: false, status: 0, error: 'modal-not-found' };
-
-  const confirm = Array.from(surface.querySelectorAll('button')).find((element) =>
-    /^(block|bloquear)$/i.test((element.textContent || '').trim()),
-  ) as HTMLElement | undefined;
-  if (!confirm) return { ok: false, status: 0, error: 'confirm-not-found' };
-
-  hideTemporarily(surface);
-  confirm.click();
-  await waitFor(() => (document.querySelector('[data-slot="xds-modal-surface"]') ? null : true), 4000);
-  return { ok: true, status: 200 };
 }
 
 async function listBlocked(cursor?: string): Promise<{
@@ -446,6 +492,10 @@ function handleCall(message: CallMessage): void {
       const found = element ? findUserIdInElement(element, handle) : null;
       if (found) users.set(handle.toLowerCase(), found);
       reply({ ok: true, userId: found });
+      return;
+    }
+    case 'resolveRemote': {
+      void resolveHandleRemote(String(args.handle ?? '')).then((result) => reply(result));
       return;
     }
     case 'block': {

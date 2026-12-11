@@ -13,7 +13,7 @@ X migrated to a new web client (`x-web`, React + Base UI + Tailwind) and removed
 - **One click** calls `POST https://api.x.com/1.1/blocks/create.json` with the resolved user id. The request needs no `x-client-transaction-id` (verified).
 - The author's posts are hidden immediately and an **Undo** toast calls `blocks/destroy.json` if you change your mind.
 - If an id cannot be resolved, a hidden UI-automation fallback clicks the native menu + confirmation, never showing it to you.
-- **Bulk** blocks every author visible in a conversation, respecting a local rate limiter.
+- **Bulk** adds a **Block N authors in this thread** entry to the post's native menu, right below *Block*, and blocks every author visible in the conversation respecting a local rate limiter.
 - **Export** reads X's blocked list (`blocks/list.json`, cursor pagination) into CSV. **Import** accepts CSVs with ids (fast) or handles (resolved by visiting each profile).
 
 Verified against the live site: the internal block endpoint returns 200 with only `authorization` + `x-csrf-token` + cookies, and the observed limits are **400 blocks / 15 min** and **187 unblocks / 15 min**.

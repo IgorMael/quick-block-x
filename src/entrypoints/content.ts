@@ -98,7 +98,7 @@ async function start(): Promise<void> {
         updateAllButtons();
         if (!wasReady && hasAuth && hasCsrf) {
           scanAll();
-          maybeShowBulk();
+          decorateOpenMenus();
         }
       }
     } catch {
@@ -164,7 +164,7 @@ function boot(): void {
     scanTimer = window.setTimeout(() => {
       scanTimer = 0;
       scanAll();
-      maybeShowBulk();
+      decorateOpenMenus();
     }, 150);
   });
   observer.observe(document.documentElement, { childList: true, subtree: true });
@@ -173,11 +173,9 @@ function boot(): void {
     if (location.pathname === lastPath) return;
     lastPath = location.pathname;
     scanAll();
-    maybeShowBulk();
   }, 800);
 
   scanAll();
-  maybeShowBulk();
   void pollStatus();
   void refreshIds();
 }
@@ -192,7 +190,7 @@ async function pollStatus(attempt = 0): Promise<void> {
     if (hasAuth && hasCsrf) {
       if (!wasReady) {
         scanAll();
-        maybeShowBulk();
+        decorateOpenMenus();
       }
       return;
     }
@@ -581,42 +579,54 @@ function collectAuthors(): string[] {
   return [...authors.values()];
 }
 
-let bulkPill: HTMLElement | null = null;
-let bulkKey = '';
-
-function removeBulk(): void {
-  bulkPill?.remove();
-  bulkPill = null;
-  bulkKey = '';
-}
-
-function maybeShowBulk(): void {
+/**
+ * Injects "Block N authors in this thread" into an open post menu, right below
+ * the native "Block @user" item, cloning its markup so styling stays native.
+ */
+function decorateOpenMenus(): void {
   if (!document.body || !hasAuth || !hasCsrf) return;
-  if (!/^\/[^/]+\/status\/\d+/.test(location.pathname)) {
-    removeBulk();
-    return;
+  if (!/^\/[^/]+\/status\/\d+/.test(location.pathname)) return;
+
+  for (const menu of Array.from(document.querySelectorAll('[data-slot="xds-menu-content"]'))) {
+    if (menu.querySelector('[data-qb-bulk-item]')) continue;
+
+    const triggerId = menu.getAttribute('aria-labelledby');
+    const trigger = triggerId ? document.getElementById(triggerId) : null;
+    if (!trigger || !trigger.closest('article')) continue;
+
+    const authors = collectAuthors();
+    if (authors.length < 2) continue;
+
+    const items = Array.from(menu.querySelectorAll<HTMLElement>('[role="menuitem"]'));
+    const blockItem = items.find((item) => /^(block|bloquear)\b/i.test((item.textContent || '').trim()));
+    const template = blockItem ?? items[items.length - 1];
+    if (!template) continue;
+
+    const item = template.cloneNode(true) as HTMLElement;
+    item.removeAttribute('id');
+    item.setAttribute('data-qb-bulk-item', '');
+    item.setAttribute('tabindex', '0');
+
+    const label = t('blockThread', [String(authors.length)]);
+    const textNode = item.querySelector('div');
+    if (textNode) textNode.textContent = label;
+    else item.textContent = label;
+    item.setAttribute('aria-label', label);
+
+    const activate = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      menu.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      window.setTimeout(() => openBulkPanel(authors), 50);
+    };
+    item.addEventListener('click', activate);
+    item.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') activate(event);
+    });
+
+    if (blockItem) blockItem.after(item);
+    else menu.append(item);
   }
-
-  const authors = collectAuthors();
-  if (authors.length < 2) {
-    removeBulk();
-    return;
-  }
-
-  const key = [...authors].sort().join(',');
-  if (bulkPill && bulkKey === key) return;
-  removeBulk();
-  bulkKey = key;
-
-  bulkPill = document.createElement('div');
-  bulkPill.className = 'qb-bulk';
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'qb-bulk-btn';
-  button.textContent = t('blockThread', [String(authors.length)]);
-  button.addEventListener('click', () => openBulkPanel(authors));
-  bulkPill.append(button);
-  document.documentElement.append(bulkPill);
 }
 
 function openBulkPanel(authors: string[]): void {

@@ -84,6 +84,25 @@
         };
         xhr.send();
       })();
+
+      // Mimics the native "More" menu so the bulk menu item can be exercised.
+      document.querySelectorAll('article button[aria-label="More"]').forEach((button, index) => {
+        button.id = `fixture-more-${index}`;
+        button.addEventListener('click', () => {
+          if (document.querySelector('[data-slot="xds-menu-content"]')) return;
+          const menu = document.createElement('div');
+          menu.setAttribute('data-slot', 'xds-menu-content');
+          menu.setAttribute('role', 'menu');
+          menu.setAttribute('aria-labelledby', button.id);
+
+          const item = document.createElement('div');
+          item.setAttribute('role', 'menuitem');
+          item.setAttribute('data-slot', 'xds-menu-item');
+          item.textContent = 'Block @user';
+          menu.append(item);
+          document.body.append(menu);
+        });
+      });
     </script>
   </body>
 </html>

@@ -73,14 +73,6 @@
   font: 14px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
-.qb-bulk {
-  position: fixed;
-  right: 18px;
-  bottom: 18px;
-  z-index: 2147483000;
-}
-
-.qb-bulk-btn,
 .qb-primary,
 .qb-secondary {
   box-sizing: border-box;
@@ -91,14 +83,12 @@
   padding: 10px 16px;
 }
 
-.qb-bulk-btn,
 .qb-primary {
   background: #f4212e;
   color: #fff;
   box-shadow: 0 6px 20px rgba(244, 33, 46, 0.35);
 }
 
-.qb-bulk-btn:hover,
 .qb-primary:hover {
   background: #dc1b27;
 }

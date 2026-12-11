@@ -18,6 +18,9 @@ Verified on the live client:
   `reply`, `retweet`, `like`, `bookmark`, `share`.
 - The "More" button is `button[aria-haspopup="menu"][data-slot="xds-menu-trigger"]`
   with `aria-label="More"` (localized).
+- The bulk entry is cloned from the native menu item and inserted after the
+  item whose text matches `/^(Block|Bloquear)\b/i`. It uses the menu's
+  `aria-labelledby` to confirm the trigger belongs to an article.
 - The block confirmation (UI fallback only) is
   `[data-slot="xds-modal-surface"][role="dialog"]` with a
   `button[data-slot="xds-button"]` whose text matches `/^(Block|Bloquear)$/i`.

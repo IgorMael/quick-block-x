@@ -194,8 +194,26 @@ async function scenario(context, origin) {
   );
 
   await page.goto(`${origin}/IDF/status/111`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.qb-bulk-btn', { timeout: 15000 });
-  await page.click('.qb-bulk-btn');
+  await page.waitForFunction(
+    () => document.querySelector('[data-qb-btn]')?.getAttribute('data-state') !== 'disabled',
+    null,
+    { timeout: 15000 },
+  );
+  await page.click('article button[aria-label="More"]');
+  await page.waitForSelector('[data-qb-bulk-item]', { timeout: 5000 });
+
+  const bulkItem = await page.evaluate(() => {
+    const item = document.querySelector('[data-qb-bulk-item]');
+    return { text: (item?.textContent ?? '').trim(), noPill: !document.querySelector('.qb-bulk-btn') };
+  });
+  check(
+    'bulk item is injected inside the post menu',
+    /\b2\b/.test(bulkItem.text) && /bloquear|block/i.test(bulkItem.text),
+    bulkItem.text,
+  );
+  check('floating bulk pill is gone', bulkItem.noPill);
+
+  await page.click('[data-qb-bulk-item]');
   await page.waitForSelector('.qb-panel .qb-primary', { timeout: 5000 });
   await page.click('.qb-panel .qb-primary');
   await page.waitForFunction(() => !document.querySelector('.qb-progress'), null, {

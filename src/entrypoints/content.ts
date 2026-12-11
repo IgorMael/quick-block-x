@@ -57,6 +57,7 @@ let blockedIds = new Set<string>();
 const limiter = new RateLimiter(350, 15 * 60 * 1000);
 const queue = new SequentialQueue();
 const scanned = new WeakMap<Element, number>();
+const injected = new WeakSet<Element>();
 const pendingCalls = new Map<number, (payload: Record<string, unknown>) => void>();
 
 let callSeq = 0;
@@ -236,15 +237,21 @@ function t(key: string, substitutions?: string | string[]): string {
 function scanAll(): void {
   if (!document.body || !hasAuth || !hasCsrf) return;
   for (const article of Array.from(document.querySelectorAll<HTMLElement>('article'))) {
-    if (getSlot(article)) continue;
+    if (getSlot(article)) {
+      injected.add(article);
+      continue;
+    }
+    if (injected.has(article)) scanned.set(article, 0);
+
     const attempts = scanned.get(article) ?? 0;
-    if (attempts > 8) continue;
+    if (attempts > 200) continue;
     scanned.set(article, attempts + 1);
 
     const group = getActionGroup(article);
     const handle = getAuthor(article, location.href);
     if (!group || !handle) continue;
     injectButton(group, article, handle);
+    injected.add(article);
   }
 }
 

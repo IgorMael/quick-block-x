@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Quick Block fixture</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 14px/1.5 system-ui, sans-serif;
+      }
+      article {
+        max-width: 600px;
+        margin: 0 auto 16px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 12px;
+      }
+      article header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      [role='group'] {
+        display: flex;
+        gap: 18px;
+        margin-top: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <main id="timeline">
+      <article>
+        <div>
+          <div><a href="/IDF"><img alt="IDF" width="32" height="32" /></a></div>
+          <div>
+            <header>
+              <a href="/IDF">Israel Defense Forces</a>
+              <a href="/IDF">@IDF</a>
+              <button aria-label="More" data-slot="xds-menu-trigger" aria-haspopup="menu">…</button>
+            </header>
+            <div>Post body <a href="/IDF/status/111">Nov 13</a></div>
+            <div role="group" aria-label="1 reply, 2 likes">
+              <div data-engagement-action="reply"><button>Reply</button></div>
+              <div data-engagement-action="retweet"><button>Repost</button></div>
+              <div data-engagement-action="like"><button>Like</button></div>
+              <div data-engagement-action="share"><button>Share</button></div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <article>
+        <div>
+          <div><a href="/other"><img alt="other" width="32" height="32" /></a></div>
+          <div>
+            <header>
+              <a href="/other">Other Person</a>
+              <a href="/other">@other</a>
+            </header>
+            <div>Another post <a href="/other/status/222">Nov 13</a></div>
+            <div role="group" aria-label="0 replies, 1 like">
+              <div data-engagement-action="reply"><button>Reply</button></div>
+              <div data-engagement-action="retweet"><button>Repost</button></div>
+              <div data-engagement-action="like"><button>Like</button></div>
+              <div data-engagement-action="share"><button>Share</button></div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <script>
+      // Mimics the app traffic so the page bridge learns authorization + CSRF.
+      (function prime() {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', 'https://api.x.com/1.1/flow/timeline.json');
+        xhr.setRequestHeader('authorization', 'Bearer TESTTOKEN');
+        xhr.setRequestHeader('x-csrf-token', 'TESTCSRF');
+        xhr.setRequestHeader('x-twitter-auth-type', 'OAuth2Session');
+        xhr.setRequestHeader('x-twitter-active-user', 'yes');
+        xhr.onload = () => {
+          window.__primed = true;
+        };
+        xhr.send();
+      })();
+    </script>
+  </body>
+</html>

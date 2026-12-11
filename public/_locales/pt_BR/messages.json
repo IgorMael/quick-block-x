@@ -1,0 +1,177 @@
+{
+  "extName": {
+    "message": "Quick Block for X"
+  },
+  "extDescription": {
+    "message": "Bloqueie qualquer pessoa no X com um clique. Sem menus, sem confirmação."
+  },
+  "blockUser": {
+    "message": "Bloquear $HANDLE$",
+    "placeholders": {
+      "handle": { "content": "$1" }
+    }
+  },
+  "blockedToast": {
+    "message": "Bloqueado $HANDLE$",
+    "placeholders": {
+      "handle": { "content": "$1" }
+    }
+  },
+  "blockedPlaceholder": {
+    "message": "Você bloqueou $HANDLE$. Use Desfazer no aviso se foi um engano.",
+    "placeholders": {
+      "handle": { "content": "$1" }
+    }
+  },
+  "undo": {
+    "message": "Desfazer"
+  },
+  "undoFailed": {
+    "message": "Não foi possível desfazer. Tente de novo."
+  },
+  "errorRateLimit": {
+    "message": "Limite do X atingido. Tente novamente em alguns minutos."
+  },
+  "errorAuth": {
+    "message": "Sessão expirada ou ação não permitida. Recarregue o X e tente de novo."
+  },
+  "errorNotFound": {
+    "message": "Conta não encontrada ou indisponível."
+  },
+  "errorGeneric": {
+    "message": "Não foi possível bloquear esta conta."
+  },
+  "errorTimeout": {
+    "message": "O X não respondeu a tempo. Recarregue a página e tente de novo."
+  },
+  "blockThread": {
+    "message": "Bloquear $COUNT$ autores desta conversa",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "bulkTitle": {
+    "message": "Bloquear $COUNT$ autores?",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "bulkConfirm": {
+    "message": "Bloquear todos"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "bulkProgress": {
+    "message": "Bloqueando $CURRENT$/$TOTAL$ (@$HANDLE$)",
+    "placeholders": {
+      "current": { "content": "$1" },
+      "total": { "content": "$2" },
+      "handle": { "content": "$3" }
+    }
+  },
+  "bulkDone": {
+    "message": "Lote concluído: $DONE$ bloqueados, $FAILED$ falharam.",
+    "placeholders": {
+      "done": { "content": "$1" },
+      "failed": { "content": "$2" }
+    }
+  },
+  "progressLabel": {
+    "message": "Processando…"
+  },
+  "settingsTitle": {
+    "message": "Configurações"
+  },
+  "hideBlockedTweets": {
+    "message": "Esconder posts de contas bloqueadas imediatamente"
+  },
+  "toastMs": {
+    "message": "Duração do aviso de desfazer (ms)"
+  },
+  "bulkDelayMs": {
+    "message": "Intervalo entre bloqueios em lote (ms)"
+  },
+  "saved": {
+    "message": "Salvo"
+  },
+  "exportTitle": {
+    "message": "Exportar contas bloqueadas"
+  },
+  "exportHint": {
+    "message": "Lê a lista de bloqueados do X e baixa um CSV com screen_name, id e nome."
+  },
+  "exportButton": {
+    "message": "Exportar CSV"
+  },
+  "exportProgress": {
+    "message": "$COUNT$ contas carregadas…",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "exportDone": {
+    "message": "$COUNT$ contas exportadas.",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "exportFailed": {
+    "message": "A exportação falhou. Confirme que você está logado no X."
+  },
+  "importTitle": {
+    "message": "Importar e bloquear"
+  },
+  "importHint": {
+    "message": "CSV com colunas screen_name/id, ou uma lista de @handles ou IDs numéricos. Handles são resolvidos abrindo cada perfil, então pode demorar."
+  },
+  "importEmpty": {
+    "message": "Nenhum handle ou ID encontrado no arquivo."
+  },
+  "importDone": {
+    "message": "Importação concluída: $DONE$ bloqueados, $FAILED$ falharam.",
+    "placeholders": {
+      "done": { "content": "$1" },
+      "failed": { "content": "$2" }
+    }
+  },
+  "importFailed": {
+    "message": "A importação falhou."
+  },
+  "logTitle": {
+    "message": "Bloqueios recentes"
+  },
+  "logEmpty": {
+    "message": "Nenhum bloqueio registrado ainda."
+  },
+  "logHandle": {
+    "message": "Conta"
+  },
+  "logDate": {
+    "message": "Quando"
+  },
+  "logUndo": {
+    "message": "Desbloquear"
+  },
+  "privacyTitle": {
+    "message": "Privacidade"
+  },
+  "privacyText": {
+    "message": "Nenhum dado sai do seu navegador. Os tokens de sessão ficam apenas em memória e nunca são armazenados ou enviados. O histórico de bloqueios fica no armazenamento local da extensão."
+  },
+  "popupReady": {
+    "message": "Conectado à sua sessão do X."
+  },
+  "popupWaiting": {
+    "message": "Abra o x.com e faça login para conectar."
+  },
+  "popupBlockedCount": {
+    "message": "$COUNT$ bloqueios registrados.",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "openOptions": {
+    "message": "Abrir configurações"
+  }
+}

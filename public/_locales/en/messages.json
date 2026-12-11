@@ -1,0 +1,177 @@
+{
+  "extName": {
+    "message": "Quick Block for X"
+  },
+  "extDescription": {
+    "message": "Block anyone on X with one click. No menus, no confirmation dialogs."
+  },
+  "blockUser": {
+    "message": "Block $HANDLE$",
+    "placeholders": {
+      "handle": { "content": "$1" }
+    }
+  },
+  "blockedToast": {
+    "message": "Blocked $HANDLE$",
+    "placeholders": {
+      "handle": { "content": "$1" }
+    }
+  },
+  "blockedPlaceholder": {
+    "message": "You blocked $HANDLE$. Use Undo in the toast if this was a mistake.",
+    "placeholders": {
+      "handle": { "content": "$1" }
+    }
+  },
+  "undo": {
+    "message": "Undo"
+  },
+  "undoFailed": {
+    "message": "Could not undo. Try again."
+  },
+  "errorRateLimit": {
+    "message": "X rate limit reached. Try again in a few minutes."
+  },
+  "errorAuth": {
+    "message": "Session expired or action not allowed. Reload X and try again."
+  },
+  "errorNotFound": {
+    "message": "Account not found or already unavailable."
+  },
+  "errorGeneric": {
+    "message": "Could not block this account."
+  },
+  "errorTimeout": {
+    "message": "Timed out talking to X. Reload the page and try again."
+  },
+  "blockThread": {
+    "message": "Block $COUNT$ authors in this thread",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "bulkTitle": {
+    "message": "Block $COUNT$ authors?",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "bulkConfirm": {
+    "message": "Block all"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "bulkProgress": {
+    "message": "Blocking $CURRENT$/$TOTAL$ (@$HANDLE$)",
+    "placeholders": {
+      "current": { "content": "$1" },
+      "total": { "content": "$2" },
+      "handle": { "content": "$3" }
+    }
+  },
+  "bulkDone": {
+    "message": "Bulk block finished: $DONE$ blocked, $FAILED$ failed.",
+    "placeholders": {
+      "done": { "content": "$1" },
+      "failed": { "content": "$2" }
+    }
+  },
+  "progressLabel": {
+    "message": "Working…"
+  },
+  "settingsTitle": {
+    "message": "Settings"
+  },
+  "hideBlockedTweets": {
+    "message": "Hide blocked accounts' posts immediately"
+  },
+  "toastMs": {
+    "message": "Undo toast duration (ms)"
+  },
+  "bulkDelayMs": {
+    "message": "Delay between bulk blocks (ms)"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "exportTitle": {
+    "message": "Export blocked accounts"
+  },
+  "exportHint": {
+    "message": "Reads X's blocked list and downloads a CSV with screen_name, id and name."
+  },
+  "exportButton": {
+    "message": "Export CSV"
+  },
+  "exportProgress": {
+    "message": "Fetched $COUNT$ accounts…",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "exportDone": {
+    "message": "Exported $COUNT$ accounts.",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "exportFailed": {
+    "message": "Export failed. Make sure you are logged in to X."
+  },
+  "importTitle": {
+    "message": "Import and block"
+  },
+  "importHint": {
+    "message": "CSV with screen_name/id columns, or a list of @handles or numeric ids. Handles are resolved by opening each profile, so it can take a while."
+  },
+  "importEmpty": {
+    "message": "No handles or ids found in the file."
+  },
+  "importDone": {
+    "message": "Import finished: $DONE$ blocked, $FAILED$ failed.",
+    "placeholders": {
+      "done": { "content": "$1" },
+      "failed": { "content": "$2" }
+    }
+  },
+  "importFailed": {
+    "message": "Import failed."
+  },
+  "logTitle": {
+    "message": "Recent blocks"
+  },
+  "logEmpty": {
+    "message": "No blocks recorded yet."
+  },
+  "logHandle": {
+    "message": "Account"
+  },
+  "logDate": {
+    "message": "When"
+  },
+  "logUndo": {
+    "message": "Unblock"
+  },
+  "privacyTitle": {
+    "message": "Privacy"
+  },
+  "privacyText": {
+    "message": "No data leaves your browser. Session tokens are used in memory only and are never stored or sent anywhere. Block history stays in local extension storage."
+  },
+  "popupReady": {
+    "message": "Connected to your X session."
+  },
+  "popupWaiting": {
+    "message": "Open x.com and log in to connect."
+  },
+  "popupBlockedCount": {
+    "message": "$COUNT$ blocks recorded.",
+    "placeholders": {
+      "count": { "content": "$1" }
+    }
+  },
+  "openOptions": {
+    "message": "Open settings"
+  }
+}

@@ -151,7 +151,7 @@ export default function App() {
       <section className="card">
         <h2>{t('settingsTitle')}</h2>
 
-        <label className="row">
+        <label className="row row-check">
           <input
             type="checkbox"
             checked={settings.hideBlockedTweets}

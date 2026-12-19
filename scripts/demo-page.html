@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Quick Block demo timeline</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #000;
+        --panel: #16181c;
+        --border: #2f3336;
+        --text: #e7e9ea;
+        --muted: #71767b;
+        --blue: #1d9bf0;
+        --red: #f4212e;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+      a { color: inherit; text-decoration: none; }
+      button { font: inherit; color: inherit; }
+      .shell { display: grid; grid-template-columns: 250px 600px 300px; justify-content: center; min-height: 100vh; }
+
+      /* left nav */
+      .nav { border-right: 1px solid var(--border); padding: 12px 16px; position: sticky; top: 0; height: 100vh; }
+      .brand { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 9999px; font-weight: 800; font-size: 22px; margin-bottom: 8px; }
+      .nav-item { display: flex; align-items: center; gap: 16px; padding: 10px 12px; border-radius: 9999px; font-size: 18px; margin-bottom: 2px; }
+      .nav-item.active { font-weight: 700; }
+      .nav-item svg { width: 24px; height: 24px; }
+      .post-btn { width: 100%; margin-top: 14px; padding: 12px; border: 0; border-radius: 9999px; background: var(--blue); color: #fff; font-weight: 700; font-size: 15px; }
+      .profile-chip { display: flex; align-items: center; gap: 10px; margin-top: 48px; padding: 8px 10px; border-radius: 9999px; }
+      .profile-chip .avatar { width: 38px; height: 38px; font-size: 14px; }
+      .profile-chip .who { font-size: 13px; line-height: 1.25; }
+      .profile-chip .who span { display: block; color: var(--muted); }
+
+      /* center */
+      .feed { border-right: 1px solid var(--border); min-height: 100vh; }
+      .feed-header { display: flex; align-items: center; gap: 24px; height: 52px; padding: 0 16px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,.78); backdrop-filter: blur(10px); position: sticky; top: 0; z-index: 5; }
+      .feed-header h1 { margin: 0; font-size: 19px; }
+      .tabs { display: flex; gap: 22px; font-size: 14px; color: var(--muted); margin-left: auto; }
+      .tabs b { color: var(--text); }
+
+      article { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+      .avatar { width: 40px; height: 40px; border-radius: 9999px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 15px; color: #fff; }
+      .post-main { flex: 1; min-width: 0; }
+      .post-head { display: flex; align-items: center; gap: 4px; font-size: 15px; }
+      .post-head .name { font-weight: 700; }
+      .post-head .handle, .post-head .dot, .post-head .time { color: var(--muted); }
+      .badge { width: 17px; height: 17px; flex-shrink: 0; }
+      .more-btn { margin-left: auto; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 9999px; border: 0; background: transparent; color: var(--muted); cursor: pointer; }
+      .more-btn:hover { background: rgba(29, 155, 240, .12); color: var(--blue); }
+      .more-btn svg { width: 19px; height: 19px; }
+      .post-text { margin: 4px 0 10px; white-space: pre-wrap; }
+      .media { height: 150px; border-radius: 14px; border: 1px solid var(--border); margin-bottom: 10px; background: linear-gradient(135deg, #1d4ed8 0%, #7c3aed 45%, #db2777 100%); display: flex; align-items: flex-end; padding: 14px; font-weight: 700; font-size: 18px; color: rgba(255,255,255,.92); }
+      .actions { display: flex; align-items: center; justify-content: space-between; max-width: 470px; color: var(--muted); font-size: 13px; }
+      .actions [data-engagement-action] { display: flex; align-items: center; }
+      .act { display: inline-flex; align-items: center; gap: 6px; border: 0; background: transparent; color: inherit; padding: 0; font: inherit; cursor: pointer; }
+      .act svg { width: 18px; height: 18px; }
+      .act.reply:hover { color: var(--blue); }
+      .act.repost:hover { color: #00ba7c; }
+      .act.like:hover { color: #f91880; }
+      .act.bookmark:hover, .act.share:hover { color: var(--blue); }
+
+      /* right rail */
+      .rail { padding: 8px 20px; }
+      .search { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 16px; border-radius: 9999px; background: var(--panel); color: var(--muted); font-size: 14px; }
+      .card { margin-top: 14px; border-radius: 16px; background: var(--panel); padding: 14px 16px; }
+      .card h2 { margin: 0 0 10px; font-size: 18px; }
+      .trend { padding: 9px 0; }
+      .trend span { display: block; color: var(--muted); font-size: 12px; }
+      .trend b { font-size: 14px; }
+      .who { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+      .who .avatar { width: 34px; height: 34px; font-size: 12px; }
+      .who .info { font-size: 13px; line-height: 1.25; }
+      .who .info span { display: block; color: var(--muted); }
+      .who button { margin-left: auto; border: 0; border-radius: 9999px; padding: 6px 14px; background: var(--text); color: #0f1419; font-weight: 700; font-size: 13px; }
+
+      /* native X menu mock */
+      .x-menu { position: fixed; z-index: 50; min-width: 230px; padding: 4px 0; border-radius: 14px; background: #000; border: 1px solid var(--border); box-shadow: 0 12px 40px rgba(255,255,255,.16); }
+      .x-menu-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; font-size: 15px; cursor: pointer; }
+      .x-menu-item:hover { background: rgba(255,255,255,.06); }
+      .x-menu-item.danger { color: var(--red); font-weight: 600; }
+      .x-menu-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <nav class="nav">
+        <div class="brand">X</div>
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 11l9-8 9 8v9a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/></svg>
+          Home
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          Explore
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10 20a2 2 0 004 0"/></svg>
+          Notifications
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>
+          Messages
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>
+          Bookmarks
+        </div>
+        <button class="post-btn" type="button">Post</button>
+        <div class="profile-chip">
+          <div class="avatar" style="background: linear-gradient(135deg,#f59e0b,#ef4444)">YO</div>
+          <div class="who"><b>You</b><span>@you</span></div>
+        </div>
+      </nav>
+
+      <main class="feed">
+        <div class="feed-header">
+          <h1 id="feed-title">For you</h1>
+          <div class="tabs"><b>For you</b><span>Following</span></div>
+        </div>
+        <div id="feed"></div>
+      </main>
+
+      <aside class="rail">
+        <div class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+          Search
+        </div>
+        <div class="card">
+          <h2>What's happening</h2>
+          <div class="trend"><span>Technology · Trending</span><b>#BuildInPublic</b></div>
+          <div class="trend"><span>Trending</span><b>Design systems</b></div>
+          <div class="trend"><span>Sports · Trending</span><b>Match day</b></div>
+        </div>
+        <div class="card">
+          <h2>Who to follow</h2>
+          <div class="who"><div class="avatar" style="background:linear-gradient(135deg,#06b6d4,#3b82f6)">MC</div><div class="info"><b>Maya Chen</b><span>@mayachen</span></div><button type="button">Follow</button></div>
+          <div class="who"><div class="avatar" style="background:linear-gradient(135deg,#22c55e,#0ea5e9)">DP</div><div class="info"><b>Devon Park</b><span>@devonbuilds</span></div><button type="button">Follow</button></div>
+        </div>
+      </aside>
+    </div>
+
+    <script>
+      const PEOPLE = {
+        mayachen: { name: 'Maya Chen', colors: ['#06b6d4', '#3b82f6'] },
+        devonbuilds: { name: 'Devon Park', colors: ['#22c55e', '#0ea5e9'] },
+        priyacodes: { name: 'Priya Nair', colors: ['#f59e0b', '#ef4444'] },
+        samrivera: { name: 'Sam Rivera', colors: ['#a855f7', '#ec4899'] },
+      };
+
+      const FEED = [
+        {
+          handle: 'mayachen',
+          time: '2h',
+          text: 'Small win: rewrote my morning routine around actually sleeping. Ten days in and I already feel like a different person.',
+          stats: { reply: '48', repost: '120', like: '1.2K' },
+        },
+        {
+          handle: 'devonbuilds',
+          time: '3h',
+          text: "Hot take: the best productivity tool is closing the tab you're not reading.",
+          media: 'Build small. Ship often.',
+          stats: { reply: '31', repost: '86', like: '940' },
+        },
+        {
+          handle: 'priyacodes',
+          time: '4h',
+          text: "Reading old code and finding a comment I wrote to myself: 'TODO: figure out why this works.' Past me remains unhelpful.",
+          stats: { reply: '64', repost: '210', like: '2.1K' },
+        },
+        {
+          handle: 'samrivera',
+          time: '5h',
+          text: 'Coffee shop playlist today: rain, espresso machine, and someone quietly debugging their side project. 10/10.',
+          stats: { reply: '12', repost: '28', like: '410' },
+        },
+      ];
+
+      const THREAD = [
+        { handle: 'mayachen', time: '2h', text: "Trying a new experiment: one tiny thing every day that makes tomorrow easier. Day 1: I put my phone in the other room tonight.", stats: { reply: '48', repost: '120', like: '1.2K' } },
+        { handle: 'devonbuilds', time: '1h', text: 'Started doing this with my notes app. Small habit, big difference.', stats: { reply: '9', repost: '14', like: '210' } },
+        { handle: 'priyacodes', time: '42m', text: 'Love this. Adding it to my morning list.', stats: { reply: '4', repost: '7', like: '96' } },
+      ];
+
+      const icon = {
+        more: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>',
+        reply: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+        repost: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 013-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 01-3 3H3"/></svg>',
+        like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-9.5-8.6C.9 9.1 2.7 6 6 6c2 0 3.2 1.2 4 2.4C10.8 7.2 12 6 14 6c3.3 0 5.1 3.1 3.5 6.4C19.5 16.4 12 21 12 21z"/></svg>',
+        bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>',
+        share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V3M7 8l5-5 5 5M5 14v6h14v-6"/></svg>',
+        verified: '<svg class="badge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#1d9bf0"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+        muted: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l16 16M9 9v-2a3 3 0 015.6-1.5M6 9v6l-2 3h13"/><path d="M10 20a2 2 0 004 0"/></svg>',
+        report: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 21V4h13l-3 4 3 4H5"/></svg>',
+        block: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>',
+      };
+
+      const feed = document.querySelector('#feed');
+      const isStatusPage = /^\/[^/]+\/status\/\d+/.test(location.pathname);
+      const items = isStatusPage ? THREAD : FEED;
+      if (isStatusPage) {
+        document.querySelector('#feed-title').textContent = 'Post';
+        document.querySelector('.tabs').style.display = 'none';
+      }
+
+      function initials(name) {
+        return name
+          .split(' ')
+          .map((part) => part[0])
+          .join('')
+          .slice(0, 2)
+          .toUpperCase();
+      }
+
+      function statsHtml(stats) {
+        return `
+          <div role="group" class="actions" aria-label="Post actions">
+            <div data-engagement-action="reply"><button class="act reply" type="button">${icon.reply}<span>${stats.reply}</span></button></div>
+            <div data-engagement-action="retweet"><button class="act repost" type="button">${icon.repost}<span>${stats.repost}</span></button></div>
+            <div data-engagement-action="like"><button class="act like" type="button">${icon.like}<span>${stats.like}</span></button></div>
+            <div data-engagement-action="bookmark"><button class="act bookmark" type="button">${icon.bookmark}</button></div>
+            <div data-engagement-action="share"><button class="act share" type="button">${icon.share}</button></div>
+          </div>`;
+      }
+
+      let seq = 1000;
+      for (const item of items) {
+        const person = PEOPLE[item.handle];
+        const article = document.createElement('article');
+        article.dataset.handle = item.handle;
+        const statusId = isStatusPage ? location.pathname.split('/').pop() : String(++seq);
+        article.innerHTML = `
+          <a href="/${item.handle}" aria-label="${person.name}"><div class="avatar" style="background:linear-gradient(135deg,${person.colors[0]},${person.colors[1]})">${initials(person.name)}</div></a>
+          <div class="post-main">
+            <div class="post-head">
+              <a class="name" href="/${item.handle}">${person.name}</a>
+              ${icon.verified}
+              <a class="handle" href="/${item.handle}">@${item.handle}</a>
+              <span class="dot">·</span>
+              <a class="time" href="/${item.handle}/status/${statusId}">${item.time}</a>
+              <button class="more-btn" type="button" aria-label="More" aria-haspopup="menu" data-slot="xds-menu-trigger">${icon.more}</button>
+            </div>
+            <div class="post-text">${item.text}</div>
+            ${item.media ? `<div class="media">${item.media}</div>` : ''}
+            ${statsHtml(item.stats)}
+          </div>`;
+        feed.append(article);
+      }
+
+      // Mock native menu behavior so the extension can decorate it.
+      const menu = document.createElement('div');
+      menu.className = 'x-menu';
+      menu.setAttribute('data-slot', 'xds-menu-content');
+      menu.setAttribute('role', 'menu');
+      menu.hidden = true;
+      document.body.append(menu);
+
+      function closeMenu() {
+        menu.hidden = true;
+        menu.removeAttribute('aria-labelledby');
+      }
+
+      document.querySelectorAll('.more-btn').forEach((button) => {
+        button.id = `more-${Math.random().toString(36).slice(2, 8)}`;
+        button.addEventListener('click', (event) => {
+          event.stopPropagation();
+          const article = button.closest('article');
+          const handle = article.dataset.handle;
+          const rect = button.getBoundingClientRect();
+          menu.innerHTML = `
+            <div class="x-menu-item" data-slot="xds-menu-item" role="menuitem">${icon.report}<div>Report post</div></div>
+            <div class="x-menu-item" data-slot="xds-menu-item" role="menuitem">${icon.muted}<div>Mute @${handle}</div></div>
+            <div class="x-menu-item danger" data-slot="xds-menu-item" role="menuitem">${icon.block}<div>Block @${handle}</div></div>
+          `;
+          menu.style.left = `${Math.min(rect.left, window.innerWidth - 270)}px`;
+          menu.style.top = `${rect.bottom + 6}px`;
+          menu.hidden = false;
+          menu.setAttribute('aria-labelledby', button.id);
+        });
+      });
+      document.addEventListener('click', closeMenu);
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeMenu();
+      });
+
+      // Mimic app traffic so the page bridge captures the session credentials.
+      const xhr = new XMLHttpRequest();
+      xhr.open('GET', 'https://api.x.com/1.1/flow/timeline.json');
+      xhr.setRequestHeader('authorization', 'Bearer TESTTOKEN');
+      xhr.setRequestHeader('x-csrf-token', 'TESTCSRF');
+      xhr.setRequestHeader('x-twitter-auth-type', 'OAuth2Session');
+      xhr.setRequestHeader('x-twitter-active-user', 'yes');
+      xhr.onload = () => { window.__primed = true; };
+      xhr.send();
+    </script>
+  </body>
+</html>

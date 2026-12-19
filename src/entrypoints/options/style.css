@@ -71,6 +71,16 @@ body {
   padding: 8px 0;
 }
 
+.row-check {
+  justify-content: flex-start;
+}
+
+.row-check input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+}
+
 .row input[type='number'] {
   width: 120px;
   padding: 6px 8px;

@@ -6,12 +6,10 @@ export default defineConfig({
   modules: ['@wxt-dev/module-react'],
   manifest: {
     name: '__MSG_extName__',
+    short_name: 'Quick Block',
     description: '__MSG_extDescription__',
     default_locale: 'en',
     permissions: ['storage'],
-    options_ui: {
-      open_in_tab: true,
-    },
     host_permissions: [
       'https://x.com/*',
       'https://twitter.com/*',

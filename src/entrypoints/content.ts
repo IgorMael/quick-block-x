@@ -306,7 +306,7 @@ function injectButton(group: Element, article: HTMLElement, handle: string): voi
   button.className = 'qb-btn';
   button.dataset.qbBtn = '';
   button.append(makeBanIcon());
-  const label = t('blockUser', [handle]);
+  const label = t('blockUser', [`@${handle}`]);
   button.setAttribute('aria-label', label);
   button.title = label;
   button.addEventListener('click', (event) => {
@@ -403,7 +403,7 @@ function hideAuthor(handle: string, origin: HTMLElement | null): () => void {
     if (isStatusPage) {
       const placeholder = document.createElement('div');
       placeholder.className = 'qb-placeholder';
-      placeholder.textContent = t('blockedPlaceholder', [handle]);
+      placeholder.textContent = t('blockedPlaceholder', [`@${handle}`]);
       article.after(placeholder);
       placeholders.push(placeholder);
     }
@@ -481,7 +481,7 @@ function showUndoToast(handle: string, id: string | null, restore: () => void): 
   const undo = root.querySelector<HTMLButtonElement>('.undo')!;
 
   toast.classList.remove('error');
-  msg.textContent = t('blockedToast', [handle]);
+  msg.textContent = t('blockedToast', [`@${handle}`]);
   undo.hidden = !id;
   undo.textContent = t('undo');
   undo.onclick = () => {

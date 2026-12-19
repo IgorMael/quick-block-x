@@ -9,7 +9,7 @@
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-coming%20soon-lightgrey?logo=googlechrome&logoColor=white)](#installation)
 [![Firefox Add-ons](https://img.shields.io/badge/Firefox%20Add--ons-coming%20soon-lightgrey?logo=firefoxbrowser&logoColor=white)](#installation)
 
-[Features](#features) · [Installation](#installation) · [How to use](#how-to-use) · [FAQ](#faq) · [Privacy](#privacy)
+[Features](#features) · [Installation](#installation) · [How to use](#how-to-use) · [FAQ](#faq) · [Privacy](PRIVACY.md)
 
 <img src="docs/screenshots/01-timeline.png" alt="Quick Block for X adds a red block button to every post" width="100%">
 
@@ -112,62 +112,22 @@ there you can:
 
 ## FAQ
 
-**Is this an official X product?**
-No. Quick Block for X is an independent, open-source project and is not affiliated with,
-endorsed by, or sponsored by X Corp.
-
 **Does it work on x.com and twitter.com?**
 Yes, both domains are supported.
 
 **Which browsers are supported?**
 Chrome and other Chromium browsers (Edge, Brave, Opera) and Firefox 142 or newer.
 
-**Why don't I see the block button?**
-Make sure you're logged in to X and reload the page. When you're logged out (or X's
-session hasn't loaded yet) the button is hidden or disabled.
-
 **Will I get rate-limited?**
 X limits how many blocks and unblocks you can perform in a short period (roughly 400
 blocks and 187 unblocks per 15 minutes). Quick Block for X paces bulk blocks and respects
 those limits. If you see a rate-limit message, wait a few minutes and try again.
 
-**Can I unblock someone I blocked by mistake?**
-Yes. Click **Undo** in the toast right after blocking, or open **Settings → Recent
-blocks** and click **Unblock**.
-
-**Does it collect my data?**
-No. There is no analytics, telemetry, tracking, or remote code. See [Privacy](#privacy).
-
-**Can I use it on mobile?**
-The extension is built for desktop browsers.
-
-## Privacy
-
-Quick Block for X does not collect, store, sell, or share any personal data. Your X
-session tokens stay in memory, and your block history is stored only on your device.
-
-Read the full [Privacy Policy](PRIVACY.md).
 
 ## Contributing
 
 Found a bug or have an idea? Open an [issue](https://github.com/IgorMael/quick-block-x/issues)
 or send a pull request — feedback and translations are very welcome.
-
-If you're a developer, the quick commands are:
-
-```bash
-npm install              # install dependencies
-npm run dev              # develop in Chrome
-npm run dev:firefox      # develop in Firefox
-npm run compile          # typecheck
-npm test                 # unit tests
-npm run test:e2e         # end-to-end test (Chromium, mocked X API)
-npm run build            # Chrome build  → .output/chrome-mv3
-npm run build:firefox    # Firefox build → .output/firefox-mv3
-npm run zip              # store-ready zips
-npm run screenshots      # regenerate docs/screenshots
-npm run release -- minor # bump version, commit, tag and push (GitHub Actions publishes)
-```
 
 Release notes live in [CHANGELOG.md](CHANGELOG.md).
 

@@ -58,13 +58,17 @@ const limiter = new RateLimiter(350, 15 * 60 * 1000);
 const queue = new SequentialQueue();
 const scanned = new WeakMap<Element, number>();
 const injected = new WeakSet<Element>();
+const authorCache = new WeakMap<Element, string>();
+const visibleArticles = new WeakSet<Element>();
+const observedArticles = new WeakSet<Element>();
 const pendingCalls = new Map<number, (payload: Record<string, unknown>) => void>();
 
 let callSeq = 0;
 let refSeq = 0;
-let scanTimer = 0;
+let scanFrame = 0;
 let lastPath = '';
 let booted = false;
+let intersection: IntersectionObserver | null = null;
 
 async function start(): Promise<void> {
   settings = await getSettings();
@@ -97,7 +101,7 @@ async function start(): Promise<void> {
         hasCsrf = Boolean(payload.hasCsrf);
         updateAllButtons();
         if (!wasReady && hasAuth && hasCsrf) {
-          scanAll();
+          scheduleScan();
           decorateOpenMenus();
         }
       }
@@ -159,25 +163,40 @@ function boot(): void {
   booted = true;
   lastPath = location.pathname;
 
-  const observer = new MutationObserver(() => {
-    if (scanTimer) return;
-    scanTimer = window.setTimeout(() => {
-      scanTimer = 0;
-      scanAll();
-      decorateOpenMenus();
-    }, 150);
-  });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
+  intersection = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visibleArticles.add(entry.target);
+        else visibleArticles.delete(entry.target);
+      }
+      if (entries.some((entry) => entry.isIntersecting)) scheduleScan();
+    },
+    { rootMargin: '400px 0px' },
+  );
+
+  // Runs on the next frame instead of a timer so a button dropped by an X
+  // re-render is restored in the same visual update (no blink).
+  const observer = new MutationObserver(() => scheduleScan());
+  observer.observe(document.body, { childList: true, subtree: true });
 
   window.setInterval(() => {
     if (location.pathname === lastPath) return;
     lastPath = location.pathname;
-    scanAll();
+    scheduleScan();
   }, 800);
 
-  scanAll();
+  scheduleScan();
   void pollStatus();
   void refreshIds();
+}
+
+function scheduleScan(): void {
+  if (scanFrame) return;
+  scanFrame = requestAnimationFrame(() => {
+    scanFrame = 0;
+    scanAll();
+    decorateOpenMenus();
+  });
 }
 
 async function pollStatus(attempt = 0): Promise<void> {
@@ -189,7 +208,7 @@ async function pollStatus(attempt = 0): Promise<void> {
     updateAllButtons();
     if (hasAuth && hasCsrf) {
       if (!wasReady) {
-        scanAll();
+        scheduleScan();
         decorateOpenMenus();
       }
       return;
@@ -234,20 +253,41 @@ function t(key: string, substitutions?: string | string[]): string {
 
 function scanAll(): void {
   if (!document.body || !hasAuth || !hasCsrf) return;
+
   for (const article of Array.from(document.querySelectorAll<HTMLElement>('article'))) {
+    if (!observedArticles.has(article)) {
+      observedArticles.add(article);
+      intersection?.observe(article);
+      // Articles already on screen at load may not emit an IO entry worth waiting for.
+      const rect = article.getBoundingClientRect();
+      if (rect.top < window.innerHeight + 400 && rect.bottom > -400) {
+        visibleArticles.add(article);
+      }
+    }
+
     if (getSlot(article)) {
       injected.add(article);
       continue;
     }
-    if (injected.has(article)) scanned.set(article, 0);
+
+    // Skip distant articles: measuring them is what disturbs X's rendering.
+    if (!visibleArticles.has(article)) continue;
 
     const attempts = scanned.get(article) ?? 0;
-    if (attempts > 200) continue;
+    if (attempts > 60) continue;
     scanned.set(article, attempts + 1);
 
     const group = getActionGroup(article);
-    const handle = getAuthor(article, location.href);
-    if (!group || !handle) continue;
+    if (!group) continue;
+
+    let handle = authorCache.get(article);
+    if (!handle) {
+      const found = getAuthor(article, location.href);
+      if (!found) continue;
+      handle = found;
+      authorCache.set(article, found);
+    }
+
     injectButton(group, article, handle);
     injected.add(article);
   }

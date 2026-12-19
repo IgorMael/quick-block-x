@@ -56,6 +56,17 @@ response cache alone is not enough.
 UI automation is only a last resort. While it runs, a temporary stylesheet
 hides `xds-menu-content` and the modal, and it is removed afterwards.
 
+## Injection timing
+
+X re-renders post subtrees once async data (counts, media) arrives, which drops
+foreign nodes. The scanner therefore:
+
+- is scheduled with `requestAnimationFrame` (coalesced), not a timer, so a
+  dropped button is restored within the same visual update;
+- only measures posts flagged as visible by an `IntersectionObserver`, keeping
+  layout reads out of X's busy render path;
+- caches the resolved handle per post to avoid re-reading links.
+
 ## When something breaks
 
 1. Open devtools on `x.com`, inspect a post's action bar and compare against the

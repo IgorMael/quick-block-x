@@ -154,6 +154,19 @@ async function scenario(context, origin) {
   const articlesBefore = await page.evaluate(() => document.querySelectorAll('article').length);
   check('fixture rendered two articles', articlesBefore === 2, `got ${articlesBefore}`);
 
+  // Simulate X re-rendering the action bar: our button must come back fast.
+  await page.evaluate(() =>
+    document.querySelector('article')?.querySelector('[data-qb-slot]')?.remove(),
+  );
+  const restoreStart = Date.now();
+  await page.waitForFunction(
+    () => Boolean(document.querySelector('article')?.querySelector('[data-qb-slot]')),
+    null,
+    { timeout: 3000 },
+  );
+  const restoreMs = Date.now() - restoreStart;
+  check('button returns within one frame after a re-render drops it', restoreMs < 400, `${restoreMs}ms`);
+
   await page.click('[data-qb-btn]');
   await page.waitForFunction(
     () => {

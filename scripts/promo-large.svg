@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 560" width="1400" height="560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1d2836"/>
+      <stop offset="0.5" stop-color="#10161f"/>
+      <stop offset="1" stop-color="#05070a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#f4212e" stop-opacity="0.30"/>
+      <stop offset="0.65" stop-color="#f4212e" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#f4212e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="red" x1="0.15" y1="0.08" x2="0.85" y2="0.95">
+      <stop offset="0" stop-color="#ff626d"/>
+      <stop offset="0.48" stop-color="#f4212e"/>
+      <stop offset="1" stop-color="#c00d1b"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="avatar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#06b6d4"/>
+      <stop offset="1" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#181b20"/>
+      <stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1400" height="560" fill="url(#bg)"/>
+  <circle cx="1120" cy="270" r="330" fill="url(#glow)"/>
+  <circle cx="120" cy="560" r="260" fill="url(#glow)" opacity="0.45"/>
+
+  <!-- brand -->
+  <g transform="translate(96 56)">
+    <rect x="0" y="0" width="68" height="68" rx="16" fill="#0b0f15"/>
+    <rect x="0" y="0" width="68" height="68" rx="16" fill="none" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1.2"/>
+    <circle cx="34" cy="34" r="21" fill="url(#red)"/>
+    <ellipse cx="29" cy="24" rx="12.5" ry="7.5" fill="url(#shine)" transform="rotate(-28 29 24)"/>
+    <line x1="23" y1="45" x2="45" y2="23" stroke="#000000" stroke-opacity="0.28" stroke-width="8.7" stroke-linecap="round" transform="translate(0 1.2)"/>
+    <line x1="23" y1="45" x2="45" y2="23" stroke="#ffffff" stroke-width="7.8" stroke-linecap="round"/>
+  </g>
+  <text x="180" y="88" font-family="Segoe UI" font-weight="700" font-size="22" fill="#ffffff">Quick Block for X</text>
+  <text x="180" y="110" font-family="Segoe UI" font-weight="400" font-size="14" fill="#8b98a5">for x.com &amp; twitter.com</text>
+
+  <!-- headline -->
+  <text x="96" y="232" font-family="Segoe UI" font-weight="700" font-size="62" fill="#ffffff">Block anyone on X</text>
+  <text x="96" y="304" font-family="Segoe UI" font-weight="700" font-size="62" fill="#ff6670">with one click.</text>
+  <text x="96" y="354" font-family="Segoe UI" font-weight="400" font-size="19" fill="#b9c2cc">No menus. No confirmation dialogs. Just click the red block button.</text>
+
+  <!-- features -->
+  <g font-family="Segoe UI" font-size="16.5" fill="#e7e9ea">
+    <g transform="translate(96 416)">
+      <circle cx="8" cy="0" r="4" fill="#f4212e"/>
+      <text x="26" y="5">One-click block from any post</text>
+    </g>
+    <g transform="translate(396 416)">
+      <circle cx="8" cy="0" r="4" fill="#f4212e"/>
+      <text x="26" y="5">Undo toast right after blocking</text>
+    </g>
+    <g transform="translate(96 454)">
+      <circle cx="8" cy="0" r="4" fill="#f4212e"/>
+      <text x="26" y="5">Block every author in a thread</text>
+    </g>
+    <g transform="translate(396 454)">
+      <circle cx="8" cy="0" r="4" fill="#f4212e"/>
+      <text x="26" y="5">Export and import blocked lists</text>
+    </g>
+  </g>
+
+  <g transform="translate(96 502)">
+    <rect x="0" y="0" width="250" height="30" rx="15" fill="#ffffff" fill-opacity="0.06" stroke="#ffffff" stroke-opacity="0.10" stroke-width="1"/>
+    <text x="125" y="20" text-anchor="middle" font-family="Segoe UI" font-weight="600" font-size="12.5" fill="#b9c2cc">Free &#183; Open source &#183; Private</text>
+  </g>
+
+  <!-- mock post card -->
+  <g transform="translate(886 78) scale(1.18)">
+    <rect x="-10" y="14" width="322" height="286" rx="24" fill="#000000" fill-opacity="0.35"/>
+    <rect x="0" y="0" width="322" height="286" rx="24" fill="url(#card)" stroke="#2f3336" stroke-width="1.5"/>
+
+    <!-- header -->
+    <circle cx="38" cy="42" r="20" fill="url(#avatar)"/>
+    <text x="38" y="47" text-anchor="middle" font-family="Segoe UI" font-weight="700" font-size="13" fill="#ffffff">MC</text>
+    <text x="70" y="39" font-family="Segoe UI" font-weight="700" font-size="15.5" fill="#e7e9ea">Maya Chen</text>
+    <circle cx="162" cy="34" r="6.5" fill="#1d9bf0"/>
+    <path d="M159 34.2l2.2 2.2 3.6-4" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="70" y="58" font-family="Segoe UI" font-weight="400" font-size="13" fill="#71767b">@mayachen &#183; 2h</text>
+    <circle cx="292" cy="38" r="14" fill="none" stroke="#2f3336" stroke-width="1"/>
+    <circle cx="285" cy="38" r="1.8" fill="#71767b"/>
+    <circle cx="292" cy="38" r="1.8" fill="#71767b"/>
+    <circle cx="299" cy="38" r="1.8" fill="#71767b"/>
+
+    <!-- post text -->
+    <text x="24" y="106" font-family="Segoe UI" font-weight="400" font-size="15" fill="#e7e9ea">Small win: rewrote my morning</text>
+    <text x="24" y="128" font-family="Segoe UI" font-weight="400" font-size="15" fill="#e7e9ea">routine around actually sleeping.</text>
+    <text x="24" y="150" font-family="Segoe UI" font-weight="400" font-size="15" fill="#e7e9ea">Ten days in and I feel great.</text>
+
+    <!-- action bar -->
+    <g transform="translate(24 202)" fill="none" stroke="#71767b" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round">
+      <!-- reply -->
+      <g transform="translate(0 -2) scale(0.76)">
+        <path d="M 4 5 L 20 5 L 20 15 L 8 15 L 3 19 L 3 5 Z"/>
+      </g>
+      <text x="24" y="13" font-family="Segoe UI" font-size="12" fill="#71767b" stroke="none">48</text>
+      <!-- repost -->
+      <g transform="translate(64 -2) scale(0.72)">
+        <path d="M 17 2 L 21 6 L 17 10"/>
+        <path d="M 3 11 L 3 10 A 4 4 0 0 1 7 6 L 21 6"/>
+        <path d="M 7 22 L 3 18 L 7 14"/>
+        <path d="M 21 13 L 21 14 A 4 4 0 0 1 17 18 L 3 18"/>
+      </g>
+      <text x="87" y="13" font-family="Segoe UI" font-size="12" fill="#71767b" stroke="none">120</text>
+      <!-- like -->
+      <g transform="translate(130 -2) scale(0.76)">
+        <path d="M12 21s-7.5-4.6-9.5-8.6C.9 9.1 2.7 6 6 6c2 0 3.2 1.2 4 2.4C10.8 7.2 12 6 14 6c3.3 0 5.1 3.1 3.5 6.4C19.5 16.4 12 21 12 21z"/>
+      </g>
+      <text x="154" y="13" font-family="Segoe UI" font-size="12" fill="#71767b" stroke="none">1.2K</text>
+      <!-- bookmark -->
+      <g transform="translate(206 -2) scale(0.78)">
+        <path d="M6 3h12v18l-6-4-6 4z"/>
+      </g>
+    </g>
+
+    <!-- quick block button (highlighted) -->
+    <g transform="translate(282 202)">
+      <circle cx="0" cy="0" r="19" fill="#f4212e" fill-opacity="0.14" stroke="#f4212e" stroke-opacity="0.45" stroke-width="1.2"/>
+      <circle cx="0" cy="0" r="10.5" fill="url(#red)"/>
+      <line x1="-4.6" y1="4.6" x2="4.6" y2="-4.6" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round"/>
+    </g>
+    <text x="282" y="242" text-anchor="middle" font-family="Segoe UI" font-weight="600" font-size="10.5" fill="#ff6670">One click</text>
+  </g>
+
+  <!-- undo toast -->
+  <g transform="translate(932 430)">
+    <rect x="0" y="6" width="300" height="56" rx="16" fill="#000000" fill-opacity="0.45"/>
+    <rect x="0" y="0" width="300" height="56" rx="16" fill="#0e1319" stroke="#2a3038" stroke-width="1.2"/>
+    <circle cx="30" cy="28" r="12" fill="#f4212e" fill-opacity="0.16"/>
+    <circle cx="30" cy="28" r="7" fill="url(#red)"/>
+    <line x1="27" y1="31" x2="33" y2="25" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+    <text x="52" y="33" font-family="Segoe UI" font-weight="500" font-size="14.5" fill="#e7e9ea">Blocked @mayachen</text>
+    <text x="232" y="33" font-family="Segoe UI" font-weight="700" font-size="14.5" fill="#1d9bf0">Undo</text>
+    <text x="281" y="34" font-family="Segoe UI" font-weight="400" font-size="17" fill="#71767b">&#215;</text>
+  </g>
+</svg>

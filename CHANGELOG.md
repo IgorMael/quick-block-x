@@ -7,6 +7,15 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-22
+
+### Fixed
+
+- Block button now appears on posts with no replies or likes, whose action bar
+  omits `role="group"`.
+- Block button on a post that quotes another post now blocks the post's author
+  instead of the quoted author.
+
 ## [1.0.0] - 2026-12-19
 
 First public release.

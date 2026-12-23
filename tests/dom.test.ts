@@ -43,6 +43,15 @@ describe('dom helpers', () => {
     expect(group?.getAttribute('aria-label')).toContain('likes');
   });
 
+  it('finds the action bar when X omits role="group" (zero-count bars)', () => {
+    document.body.innerHTML = ARTICLE.replace('role="group" aria-label="1 reply, 2 likes"', '');
+    const outer = document.querySelector('article')!;
+    const group = getActionGroup(outer);
+    expect(group).not.toBeNull();
+    expect(group).toBe(outer.querySelector('[data-engagement-action="like"]')!.parentElement);
+    expect(group?.querySelector('[data-engagement-action="share"]')).not.toBeNull();
+  });
+
   it('returns the article author from the status link', () => {
     expect(getAuthor(document.querySelector('article')!, BASE)).toBe('IDF');
   });
@@ -54,6 +63,14 @@ describe('dom helpers', () => {
 
   it('falls back to profile links when there is no status link', () => {
     document.body.innerHTML = ARTICLE.replace(/<a href="\/IDF\/status[^>]*>Nov 13<\/a>/, '');
+    expect(getAuthor(document.querySelector('article')!, BASE)).toBe('IDF');
+  });
+
+  it('ignores the quoted post overlay link that precedes the own status link', () => {
+    document.body.innerHTML = ARTICLE.replace(
+      /<a href="\/IDF\/status[^>]*>Nov 13<\/a>/,
+      '<a href="/quoted/status/2"></a><a href="/IDF/status/1">Nov 13</a>',
+    );
     expect(getAuthor(document.querySelector('article')!, BASE)).toBe('IDF');
   });
 

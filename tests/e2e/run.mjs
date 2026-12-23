@@ -154,6 +154,13 @@ async function scenario(context, origin) {
   const articlesBefore = await page.evaluate(() => document.querySelectorAll('article').length);
   check('fixture rendered two articles', articlesBefore === 2, `got ${articlesBefore}`);
 
+  const buttonCount = await page.evaluate(() => document.querySelectorAll('[data-qb-btn]').length);
+  check(
+    'button is injected on bars with and without role="group"',
+    buttonCount === 2,
+    `got ${buttonCount}`,
+  );
+
   // Simulate X re-rendering the action bar: our button must come back fast.
   await page.evaluate(() =>
     document.querySelector('article')?.querySelector('[data-qb-slot]')?.remove(),
